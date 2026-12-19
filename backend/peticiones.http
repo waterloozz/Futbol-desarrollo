@@ -1,0 +1,284 @@
+@api = http://localhost:3000/api
+
+### Login como administrador
+# @name loginAdmin
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "admin@futbolapp.cl", "password": "admin123" }
+
+### Login como árbitro (dueño de los partidos impares)
+# @name loginArbitro
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "arbitro@futbolapp.cl", "password": "arbitro123" }
+
+### Login como otro árbitro
+# @name loginOtro
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "jperez@futbolapp.cl", "password": "jperez123" }
+
+### Login con contraseña incorrecta: 401
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "admin@futbolapp.cl", "password": "incorrecta" }
+
+### Login con datos inválidos: 422
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "no-es-email", "password": "" }
+
+### Registro de una cuenta nueva: 201
+POST {{api}}/auth/registro
+Content-Type: application/json
+
+{
+  "nombre": "Pedro Prueba",
+  "rut": "17.654.321-0",
+  "email": "pedro@futbolapp.cl",
+  "telefono": "+56 9 1234 5678",
+  "categoria": "Amateur",
+  "password": "clave12345"
+}
+
+### Registro con email y RUT ya usados: 409
+POST {{api}}/auth/registro
+Content-Type: application/json
+
+{
+  "nombre": "Repetido",
+  "rut": "15.234.871-1",
+  "email": "arbitro@futbolapp.cl",
+  "telefono": "+56 9 1234 5678",
+  "categoria": "Amateur",
+  "password": "clave12345"
+}
+
+### Registro con datos inválidos: 422
+POST {{api}}/auth/registro
+Content-Type: application/json
+
+{ "nombre": "A", "rut": "123", "email": "x", "telefono": "1", "categoria": "Otra", "password": "corta" }
+
+### Usuario de la sesión actual: 200
+GET {{api}}/auth/yo
+Authorization: Bearer {{loginArbitro.response.body.data.token}}
+
+### Usuario de la sesión sin token: 401
+GET {{api}}/auth/yo
+
+### Usuario de la sesión con token inválido: 401
+GET {{api}}/auth/yo
+Authorization: Bearer token-falso
+
+### Logout: 204
+POST {{api}}/auth/logout
+Authorization: Bearer {{loginArbitro.response.body.data.token}}
+
+### Resumen del torneo: 200
+GET {{api}}/resumen
+Authorization: Bearer {{loginArbitro.response.body.data.token}}
+
+### Perfil: 200
+GET {{api}}/perfil
+Authorization: Bearer {{loginArbitro.response.body.data.token}}
+
+### Actualizar perfil: 200
+PUT {{api}}/perfil
+Authorization: Bearer {{loginArbitro.response.body.data.token}}
+Content-Type: application/json
+
+{ "asociacion": "Asociación Nacional de Árbitros", "telefono": "+56 9 5123 4401" }
+
+### Actualizar perfil con teléfono inválido: 422
+PUT {{api}}/perfil
+Authorization: Bearer {{loginArbitro.response.body.data.token}}
+Content-Type: application/json
+
+{ "asociacion": "Asociación", "telefono": "abc" }
+
+### Equipos: 200
+GET {{api}}/equipos
+Authorization: Bearer {{loginArbitro.response.body.data.token}}
+
+### Equipo por id: 200
+GET {{api}}/equipos/1
+Authorization: Bearer {{loginArbitro.response.body.data.token}}
+
+### Equipo inexistente: 404
+GET {{api}}/equipos/999
+Authorization: Bearer {{loginArbitro.response.body.data.token}}
+
+### Listar partidos sin token: 401
+GET {{api}}/partidos
+
+### Listar partidos con búsqueda, filtro, orden y paginación: 200
+GET {{api}}/partidos?busqueda=colo&estado=finalizado&orden=antiguos&pagina=1&limite=5
+Authorization: Bearer {{loginArbitro.response.body.data.token}}
+
+### Listar partidos con parámetros imposibles: 400
+GET {{api}}/partidos?pagina=abc&orden=cualquiera
+Authorization: Bearer {{loginArbitro.response.body.data.token}}
+
+### Partido por id: 200
+GET {{api}}/partidos/1
+Authorization: Bearer {{loginArbitro.response.body.data.token}}
+
+### Partido inexistente: 404
+GET {{api}}/partidos/999
+Authorization: Bearer {{loginArbitro.response.body.data.token}}
+
+### Crear partido sin token: 401
+POST {{api}}/partidos
+Content-Type: application/json
+
+{ "local": "Colo-Colo", "visitante": "Everton", "fecha": "2026-12-30", "hora": "16:00", "cancha": "Estadio Sausalito" }
+
+### Crear partido con datos inválidos: 422
+POST {{api}}/partidos
+Authorization: Bearer {{loginArbitro.response.body.data.token}}
+Content-Type: application/json
+
+{ "local": "Colo-Colo", "visitante": "Colo-Colo", "fecha": "30-12-2026", "hora": "25:00", "cancha": "" }
+
+### Crear partido: 201
+# @name crearPartido
+POST {{api}}/partidos
+Authorization: Bearer {{loginArbitro.response.body.data.token}}
+Content-Type: application/json
+
+{
+  "local": "Colo-Colo",
+  "visitante": "Everton",
+  "fecha": "2026-12-30",
+  "hora": "16:00",
+  "cancha": "Estadio Monumental David Arellano",
+  "estado": "programado"
+}
+
+### Editar partido ajeno: 403
+PUT {{api}}/partidos/{{crearPartido.response.body.data.id}}
+Authorization: Bearer {{loginOtro.response.body.data.token}}
+Content-Type: application/json
+
+{ "local": "Colo-Colo", "visitante": "Everton", "fecha": "2026-12-30", "hora": "17:00", "cancha": "Estadio Monumental David Arellano" }
+
+### Editar partido propio: 200
+PUT {{api}}/partidos/{{crearPartido.response.body.data.id}}
+Authorization: Bearer {{loginArbitro.response.body.data.token}}
+Content-Type: application/json
+
+{ "local": "Colo-Colo", "visitante": "Everton", "fecha": "2026-12-30", "hora": "17:00", "cancha": "Estadio Monumental David Arellano", "observaciones": "Cambio de horario." }
+
+### Editar partido inexistente: 404
+PUT {{api}}/partidos/999
+Authorization: Bearer {{loginAdmin.response.body.data.token}}
+Content-Type: application/json
+
+{ "local": "Colo-Colo", "visitante": "Everton", "fecha": "2026-12-30", "hora": "17:00", "cancha": "Estadio" }
+
+### Acontecimientos del partido: 200
+GET {{api}}/partidos/1/acontecimientos
+Authorization: Bearer {{loginArbitro.response.body.data.token}}
+
+### Registrar un gol en el acta: 201
+# @name crearAcontecimiento
+POST {{api}}/partidos/{{crearPartido.response.body.data.id}}/acontecimientos
+Authorization: Bearer {{loginArbitro.response.body.data.token}}
+Content-Type: application/json
+
+{ "minuto": 23, "equipo": "Colo-Colo", "jugador": "Juan Pérez", "tipo": "Gol" }
+
+### Acontecimiento inválido: 422
+POST {{api}}/partidos/{{crearPartido.response.body.data.id}}/acontecimientos
+Authorization: Bearer {{loginArbitro.response.body.data.token}}
+Content-Type: application/json
+
+{ "minuto": 500, "equipo": "Otro equipo", "jugador": "", "tipo": "Penal" }
+
+### Acontecimiento en partido ajeno: 403
+POST {{api}}/partidos/{{crearPartido.response.body.data.id}}/acontecimientos
+Authorization: Bearer {{loginOtro.response.body.data.token}}
+Content-Type: application/json
+
+{ "minuto": 30, "equipo": "Everton", "jugador": "Carlos Soto", "tipo": "Tarjeta amarilla" }
+
+### Acontecimiento por id: 200
+GET {{api}}/partidos/{{crearPartido.response.body.data.id}}/acontecimientos/{{crearAcontecimiento.response.body.data.id}}
+Authorization: Bearer {{loginArbitro.response.body.data.token}}
+
+### Editar acontecimiento: 200
+PUT {{api}}/partidos/{{crearPartido.response.body.data.id}}/acontecimientos/{{crearAcontecimiento.response.body.data.id}}
+Authorization: Bearer {{loginArbitro.response.body.data.token}}
+Content-Type: application/json
+
+{ "minuto": 24, "equipo": "Colo-Colo", "jugador": "Juan Pérez", "tipo": "Gol" }
+
+### Eliminar acontecimiento: 204
+DELETE {{api}}/partidos/{{crearPartido.response.body.data.id}}/acontecimientos/{{crearAcontecimiento.response.body.data.id}}
+Authorization: Bearer {{loginArbitro.response.body.data.token}}
+
+### Eliminar acontecimiento inexistente: 404
+DELETE {{api}}/partidos/{{crearPartido.response.body.data.id}}/acontecimientos/999
+Authorization: Bearer {{loginArbitro.response.body.data.token}}
+
+### Eliminar partido ajeno: 403
+DELETE {{api}}/partidos/{{crearPartido.response.body.data.id}}
+Authorization: Bearer {{loginOtro.response.body.data.token}}
+
+### Eliminar partido (administrador): 204
+DELETE {{api}}/partidos/{{crearPartido.response.body.data.id}}
+Authorization: Bearer {{loginAdmin.response.body.data.token}}
+
+### Eliminar partido ya eliminado: 404
+DELETE {{api}}/partidos/{{crearPartido.response.body.data.id}}
+Authorization: Bearer {{loginAdmin.response.body.data.token}}
+
+### Listar árbitros siendo árbitro: 403
+GET {{api}}/arbitros
+Authorization: Bearer {{loginArbitro.response.body.data.token}}
+
+### Listar árbitros siendo administrador: 200
+GET {{api}}/arbitros
+Authorization: Bearer {{loginAdmin.response.body.data.token}}
+
+### Árbitro por id: 200
+GET {{api}}/arbitros/2
+Authorization: Bearer {{loginAdmin.response.body.data.token}}
+
+### Registrar árbitro (administrador): 201
+# @name crearArbitro
+POST {{api}}/arbitros
+Authorization: Bearer {{loginAdmin.response.body.data.token}}
+Content-Type: application/json
+
+{
+  "nombre": "Ana Árbitra",
+  "rut": "18.222.333-4",
+  "email": "ana@futbolapp.cl",
+  "telefono": "+56 9 8888 7777",
+  "categoria": "Primera B",
+  "password": "clave12345"
+}
+
+### Eliminar árbitro (administrador): 204
+DELETE {{api}}/arbitros/{{crearArbitro.response.body.data.id}}
+Authorization: Bearer {{loginAdmin.response.body.data.token}}
+
+### Eliminar árbitro inexistente: 404
+DELETE {{api}}/arbitros/999
+Authorization: Bearer {{loginAdmin.response.body.data.token}}
+
+### JSON mal formado: 400
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "admin@futbolapp.cl",
+
+### Ruta inexistente: 404
+GET {{api}}/no-existe
