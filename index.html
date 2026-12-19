@@ -1,55 +1,183 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-type="software">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sistema de Acta Digital Arbitral</title>
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="login/login.css">
+  <title>Acta Digital Arbitral · El acta del partido en el teléfono del árbitro</title>
+  <meta name="description" content="Acta digital para árbitros de fútbol: goles y tarjetas por minuto, marcador calculado y acta guardada al terminar el partido.">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="theme-color" content="#071d13">
+  <meta property="og:title" content="Acta Digital Arbitral">
+  <meta property="og:description" content="El acta del partido, anotada minuto a minuto desde el teléfono del árbitro.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="/icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="comun/estilos.css">
+  <link rel="stylesheet" href="landing/landing.css">
+  <script type="module" src="landing/landing.js"></script>
 </head>
-<body>
+<body class="bg-tiza text-tinta">
+  <a href="#contenido" class="saltar">Saltar al contenido</a>
 
-  <header>
-    <h1>Sistema de Acta Digital Arbitral</h1>
-  </header>
+  <section class="hero lineas-cancha" aria-labelledby="titulo-hero">
+    <header class="wrap flex items-center justify-between gap-6 py-4">
+      <a href="#" class="flex min-h-11 items-center gap-2.5 rounded-md font-display text-lg font-bold text-white">
+        <span class="relative inline-block h-6 w-5" aria-hidden="true">
+          <span class="absolute left-0 top-0 h-5 w-3.5 -rotate-12 rounded-[3px] bg-amarilla"></span>
+          <span class="absolute bottom-0 right-0 h-5 w-3.5 rotate-6 rounded-[3px] bg-roja"></span>
+        </span>
+        Acta Digital
+      </a>
+      <nav aria-label="Principal" class="flex items-center gap-2">
+        <a href="#como-funciona" class="enlace-nav hidden md:flex">Cómo funciona</a>
+        <a href="#roles" class="enlace-nav hidden md:flex">Árbitros y administración</a>
+        <a href="login/index.html" class="boton boton--claro" data-sesion>Iniciar sesión</a>
+      </nav>
+    </header>
 
-  <main>
-    <section id="login">
-      <h2>Acceso al Sistema</h2>
-      <!-- [IA] inicio · ia/2026-11-09_cbenavidesp_validacion-login.md -->
-      <form x-data="login" @submit.prevent="entrar()" novalidate>
-        <p x-show="errorGeneral" x-cloak role="alert" class="alerta-error" x-text="errorGeneral"></p>
-        <div>
-          <label for="email">Email</label>
-          <input type="email" id="email" autocomplete="email" placeholder="tu@correo.cl"
-            x-model="form.email" @blur="validarCampo('email')" @input="revalidar('email')"
-            :class="errores.email ? 'input-error' : ''"
-            :aria-invalid="errores.email ? 'true' : 'false'" aria-describedby="email-error">
-          <small id="email-error" class="error-campo" x-show="errores.email" x-text="errores.email"></small>
+    <div class="wrap hero__cuerpo" data-enter>
+      <div class="hero__texto">
+        <p class="text-sm font-semibold text-cancha-200">Para árbitros de fútbol y su asociación</p>
+        <h1 id="titulo-hero" class="mt-4 text-5xl font-extrabold leading-[0.98] text-white sm:text-6xl lg:text-7xl">El acta digital del árbitro de fútbol</h1>
+        <p class="mt-6 max-w-xl text-lg leading-relaxed text-cancha-100">Anota cada gol y cada tarjeta con su minuto desde el teléfono. Al pitazo final, el marcador ya está calculado y el acta queda guardada.</p>
+        <div class="mt-9 flex flex-col gap-3 sm:flex-row">
+          <a href="login/registro.html" class="boton boton--amarillo">Crear cuenta de árbitro</a>
+          <a href="login/index.html" class="boton boton--borde">Iniciar sesión</a>
         </div>
-        <div>
-          <label for="password">Contraseña</label>
-          <input type="password" id="password" autocomplete="current-password" placeholder="Tu contraseña"
-            x-model="form.password" @blur="validarCampo('password')" @input="revalidar('password')"
-            :class="errores.password ? 'input-error' : ''"
-            :aria-invalid="errores.password ? 'true' : 'false'" aria-describedby="password-error">
-          <small id="password-error" class="error-campo" x-show="errores.password" x-text="errores.password"></small>
+        <p class="mt-8 flex items-center gap-3 text-sm text-cancha-200">
+          <span class="whitespace-nowrap font-display text-2xl font-bold text-white">1'–130'</span>
+          <span>cada acontecimiento con su minuto, alargue incluido</span>
+        </p>
+      </div>
+
+      <div class="marco" data-acta>
+        <div class="marco__barra">
+          <span class="marco__puntos" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>Acta oficial</span>
+          <button type="button" class="marco__pausa" data-pausa aria-pressed="false" aria-label="Pausar la animación del acta">
+            <svg viewBox="0 0 16 16" aria-hidden="true" class="icono-pausa"><rect x="4" y="3" width="3" height="10" rx="1"/><rect x="9" y="3" width="3" height="10" rx="1"/></svg>
+            <svg viewBox="0 0 16 16" aria-hidden="true" class="icono-seguir"><path d="M5 3.5v9l7-4.5z"/></svg>
+          </button>
         </div>
-        <div>
-          <button type="submit" :disabled="enviando" x-text="enviando ? 'Ingresando…' : 'Entrar'">Entrar</button>
+        <div class="p-5 sm:p-6">
+          <div class="flex items-center justify-between gap-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <span class="truncate">Sáb 03 oct · Estadio Monumental</span>
+            <span class="estado-vivo shrink-0 whitespace-nowrap" data-estado>En juego</span>
+          </div>
+          <div class="mt-5 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+            <span class="whitespace-nowrap text-right font-display text-lg font-bold sm:text-2xl">Colo-Colo</span>
+            <span class="marcador" data-marcador aria-live="off">0 – 0</span>
+            <span class="whitespace-nowrap font-display text-lg font-bold sm:text-2xl">Everton</span>
+          </div>
+          <ol class="mt-6 space-y-1.5" data-eventos></ol>
+          <div class="mt-5 grid grid-cols-[3.5rem_1fr_auto] gap-2 rounded-xl bg-tiza p-2 text-sm" aria-hidden="true">
+            <span class="campo" data-campo-minuto>—</span>
+            <span class="campo" data-campo-jugador>Jugador</span>
+            <span class="campo campo--accion">Agregar al acta</span>
+          </div>
         </div>
-      <!-- [IA] fin -->
-        <!-- [IA] inicio · ia/2026-11-09_waterloozz_registro-cuenta.md -->
-        <p class="enlace-secundario">¿No tienes cuenta? <a href="login/registro.html">Crear cuenta</a></p>
-        <!-- [IA] fin -->
-      </form>
+      </div>
+    </div>
+  </section>
+
+  <main id="contenido">
+    <section id="como-funciona" class="pantalla" aria-labelledby="titulo-pasos">
+      <div class="wrap">
+        <h2 id="titulo-pasos" class="titulo-seccion">Del sorteo al pitazo final, en tres pasos</h2>
+        <p class="bajada-seccion">El administrador programa el partido, el árbitro lo anota en vivo y el sistema cierra la cuenta.</p>
+
+        <ol class="mt-12 grid gap-5 lg:grid-cols-3">
+          <li class="paso">
+            <span class="paso__numero">01</span>
+            <h3 class="paso__titulo">Programa el partido</h3>
+            <p class="paso__texto">Equipos, fecha, hora y estadio, elegidos de la lista del torneo.</p>
+            <div class="fragmento" aria-hidden="true">
+              <div class="fragmento__fila"><span>Local</span><b>U. de Chile</b></div>
+              <div class="fragmento__fila"><span>Visitante</span><b>Palestino</b></div>
+              <div class="fragmento__fila"><span>Fecha</span><b>04 oct · 17:30</b></div>
+              <div class="fragmento__fila"><span>Estadio</span><b>Estadio Nacional</b></div>
+            </div>
+          </li>
+          <li class="paso">
+            <span class="paso__numero">02</span>
+            <h3 class="paso__titulo">Anota en la cancha</h3>
+            <p class="paso__texto">Minuto, equipo, jugador y tipo: gol, amarilla o roja.</p>
+            <div class="fragmento" aria-hidden="true">
+              <div class="evento"><span class="evento__min">20'</span><span class="punto-gol"></span><span class="evento__nombre">Leandro Fernández</span><span class="evento__tipo">Gol</span></div>
+              <div class="evento"><span class="evento__min">45'</span><span class="punto-gol"></span><span class="evento__nombre">Bryan Carrasco</span><span class="evento__tipo">Gol</span></div>
+              <div class="evento"><span class="evento__min">75'</span><span class="tarjeta-roja"></span><span class="evento__nombre">Misael Dávila</span><span class="evento__tipo">Roja</span></div>
+            </div>
+          </li>
+          <li class="paso">
+            <span class="paso__numero">03</span>
+            <h3 class="paso__titulo">Cierra el acta</h3>
+            <p class="paso__texto">El resultado sale de lo anotado y queda en el historial del torneo.</p>
+            <div class="fragmento" aria-hidden="true">
+              <div class="resultado">
+                <span>U. de Chile</span>
+                <b>1 – 1</b>
+                <span>Palestino</span>
+              </div>
+              <div class="fragmento__fila"><span>Tarjetas</span><b>5 amarillas · 1 roja</b></div>
+              <div class="fragmento__fila"><span>Estado</span><b class="text-cancha-700">Finalizado</b></div>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="pantalla pantalla--tinta" aria-labelledby="titulo-frase">
+      <div class="wrap">
+        <h2 id="titulo-frase" class="sr-only">Por qué un acta digital</h2>
+        <p class="frase" data-frase>Un gol mal anotado cambia una tabla entera. Por eso cada acontecimiento lleva minuto, equipo y jugador, y el marcador sale de lo que anotaste en la cancha, no de lo que alguien recuerda el lunes.</p>
+      </div>
+    </section>
+
+    <section id="roles" class="pantalla" aria-labelledby="titulo-roles">
+      <div class="wrap">
+        <h2 id="titulo-roles" class="titulo-seccion">Árbitros y administración, cada uno con lo suyo</h2>
+        <p class="bajada-seccion">Los permisos se revisan en el servidor: ocultar un botón no basta, la API también dice que no.</p>
+
+        <div class="mt-12 grid gap-5 lg:grid-cols-2">
+          <article class="rol">
+            <h3 class="rol__titulo">Árbitro</h3>
+            <p class="rol__texto">Ve la programación completa y escribe solo en las actas de los partidos que tiene asignados.</p>
+            <div class="fragmento" aria-hidden="true">
+              <div class="fila-partido"><span><b>Colo-Colo</b> vs Everton</span><span class="chip chip--propio">Tu partido</span><span class="accion">Editar</span></div>
+              <div class="fila-partido"><span><b>U. Católica</b> vs Huachipato</span><span class="chip">Otro árbitro</span><span class="accion accion--off">Solo lectura</span></div>
+              <div class="fila-partido"><span><b>Everton</b> vs U. de Chile</span><span class="chip chip--propio">Tu partido</span><span class="accion">Editar</span></div>
+            </div>
+          </article>
+          <article class="rol">
+            <h3 class="rol__titulo">Administrador</h3>
+            <p class="rol__texto">Registra a los árbitros de la asociación y puede corregir cualquier partido del torneo.</p>
+            <div class="fragmento" aria-hidden="true">
+              <div class="fila-arbitro"><span class="inicial">JP</span><span><b>Juan Pérez</b><small>FIFA</small></span></div>
+              <div class="fila-arbitro"><span class="inicial">RS</span><span><b>Roberto Sánchez</b><small>Primera B</small></span></div>
+              <div class="fila-arbitro"><span class="inicial">JS</span><span><b>Josefa Solís</b><small>Segunda División</small></span></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="pantalla cierre lineas-cancha" aria-labelledby="titulo-cierre">
+      <div class="wrap text-center">
+        <h2 id="titulo-cierre" class="mx-auto max-w-3xl text-5xl font-extrabold leading-[1.02] text-white sm:text-6xl">Tu próximo partido, con el acta lista</h2>
+        <p class="mx-auto mt-6 max-w-xl text-lg text-cancha-100">Crea tu cuenta, espera la designación y anota desde el primer minuto.</p>
+        <div class="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
+          <a href="login/registro.html" class="boton boton--amarillo">Crear cuenta de árbitro</a>
+          <a href="login/index.html" class="boton boton--borde">Iniciar sesión</a>
+        </div>
+      </div>
     </section>
   </main>
 
-  <!-- [IA] inicio · ia/2026-11-09_cbenavidesp_acceso-unico-arbitros.md · ia/2026-11-09_cbenavidesp_validacion-login.md -->
-  <script src="comun/api.js" defer></script>
-  <script src="login/login.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js" defer></script>
-  <!-- [IA] fin -->
+  <footer class="bg-cancha-950 text-cancha-200">
+    <div class="wrap flex flex-col gap-4 py-8 text-sm sm:flex-row sm:items-center sm:justify-between">
+      <p class="font-display text-base font-bold text-white">Acta Digital Arbitral</p>
+      <p>Proyecto del curso Desarrollo Web y Móvil · UDP · 2026</p>
+    </div>
+  </footer>
 </body>
 </html>

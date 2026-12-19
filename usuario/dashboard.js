@@ -10,10 +10,10 @@ document.addEventListener("alpine:init", () => {
     get indicadores() {
       const r = this.resumen;
       return [
-        { id: "total", etiqueta: "Partidos totales", valor: r.totalPartidos },
-        { id: "programados", etiqueta: "Programados", valor: r.programados },
-        { id: "finalizados", etiqueta: "Finalizados", valor: r.finalizados },
-        { id: "tarjetas", etiqueta: "Tarjetas", valor: r.tarjetas },
+        { id: "total", etiqueta: "Partidos totales", valor: r.totalPartidos, color: "bg-tinta" },
+        { id: "programados", etiqueta: "Programados", valor: r.programados, color: "bg-cancha-500" },
+        { id: "finalizados", etiqueta: "Finalizados", valor: r.finalizados, color: "bg-slate-400" },
+        { id: "tarjetas", etiqueta: "Tarjetas", valor: r.tarjetas, color: "bg-amarilla" },
       ];
     },
 
@@ -38,14 +38,13 @@ document.addEventListener("alpine:init", () => {
       }
     },
 
-    // "2026-11-07" -> "sáb, 07 nov". El T00:00 evita que se lea como UTC
-    // y aparezca el día anterior.
-    formatearFecha(fecha) {
-      return new Date(`${fecha}T00:00`).toLocaleDateString("es-CL", {
-        weekday: "short",
-        day: "2-digit",
-        month: "short",
-      });
+    // El T00:00 evita que la fecha se lea como UTC y aparezca el día anterior
+    dia(fecha) {
+      return new Date(`${fecha}T00:00`).toLocaleDateString("es-CL", { day: "2-digit" });
+    },
+
+    mes(fecha) {
+      return new Date(`${fecha}T00:00`).toLocaleDateString("es-CL", { month: "short" }).replace(".", "");
     },
   }));
 });

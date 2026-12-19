@@ -3,19 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Crear cuenta | Sistema de Acta Digital Arbitral</title>
-  <link rel="icon" href="data:,">
+  <title>Crear cuenta · Acta Digital Arbitral</title>
+  <meta name="description" content="Crea tu cuenta de árbitro en Acta Digital Arbitral.">
+  <meta name="theme-color" content="#071d13">
+  <link rel="icon" href="/icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../comun/estilos.css">
   <link rel="stylesheet" href="login.css">
 </head>
 <body>
+  <div class="acceso">
+    <main class="acceso__panel">
+      <a class="marca" href="../index.html"><span class="marca__tarjetas" aria-hidden="true"></span>Acta Digital</a>
 
-  <header>
-    <h1>Sistema de Acta Digital Arbitral</h1>
-  </header>
-
-  <main>
-    <section id="registro">
-      <h2>Crear cuenta de árbitro</h2>
+      <div class="acceso__cuerpo">
+      <h1>Crea tu cuenta de árbitro</h1>
+      <p class="acceso__bajada">Con tu cuenta registras el acta de los partidos que te asignen.</p>
       <!-- [IA] inicio · ia/2026-11-09_waterloozz_registro-cuenta.md -->
       <form x-data="registro" @submit.prevent="registrar()" novalidate>
         <p x-show="errorGeneral" x-cloak role="alert" class="alerta-error" x-text="errorGeneral"></p>
@@ -83,14 +85,25 @@
         <div>
           <button type="submit" :disabled="enviando" x-text="enviando ? 'Creando cuenta…' : 'Crear cuenta'">Crear cuenta</button>
         </div>
-        <p class="enlace-secundario">¿Ya tienes cuenta? <a href="../index.html">Inicia sesión</a></p>
+        <p class="enlace-secundario">¿Ya tienes cuenta? <a href="index.html">Inicia sesión</a></p>
       </form>
       <!-- [IA] fin -->
-    </section>
-  </main>
+      </div>
+    </main>
+
+    <aside class="acceso__lado lineas-cancha" aria-hidden="true">
+      <div class="w-full max-w-md">
+        <ul class="space-y-3">
+          <li class="flex gap-4 rounded-2xl bg-white/10 p-5 ring-1 ring-white/15"><span class="font-display text-3xl font-bold text-amarilla">1</span><span class="text-cancha-50">Ves la programación completa del torneo.</span></li>
+          <li class="flex gap-4 rounded-2xl bg-white/10 p-5 ring-1 ring-white/15"><span class="font-display text-3xl font-bold text-amarilla">2</span><span class="text-cancha-50">Anotas goles y tarjetas con su minuto en tus partidos.</span></li>
+          <li class="flex gap-4 rounded-2xl bg-white/10 p-5 ring-1 ring-white/15"><span class="font-display text-3xl font-bold text-amarilla">3</span><span class="text-cancha-50">El acta queda guardada y el marcador se calcula solo.</span></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
 
   <script src="../comun/api.js" defer></script>
   <script src="registro.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js" defer></script>
+  <script type="module" src="../comun/alpine.js"></script>
 </body>
 </html>

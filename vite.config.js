@@ -1,5 +1,6 @@
 // [IA] inicio · ia/2026-11-09_cbenavidesp_pagina-no-encontrada.md
 import { defineConfig, loadEnv } from "vite";
+import tailwindcss from "@tailwindcss/vite";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -23,6 +24,47 @@ function pagina404() {
 }
 // [IA] fin
 
+const PAGINAS = [
+  "index.html",
+  "404.html",
+  "login/index.html",
+  "login/registro.html",
+  "usuario/dashboard.html",
+  "usuario/partidos.html",
+  "usuario/perfil.html",
+  "admin/usuarios.html",
+];
+
+const SCRIPTS_CLASICOS = [
+  "comun/api.js",
+  "comun/sesion.js",
+  "comun/menu.js",
+  "comun/componentes.js",
+  "comun/partidos.js",
+  "login/login.js",
+  "login/registro.js",
+  "usuario/dashboard.js",
+  "admin/registro-arbitros.js",
+];
+
+function copiarScriptsClasicos() {
+  let salida = "dist";
+  return {
+    name: "copiar-scripts-clasicos",
+    apply: "build",
+    configResolved(config) {
+      salida = config.build.outDir;
+    },
+    closeBundle() {
+      for (const archivo of SCRIPTS_CLASICOS) {
+        const destino = path.resolve(salida, archivo);
+        fs.mkdirSync(path.dirname(destino), { recursive: true });
+        fs.copyFileSync(path.resolve(archivo), destino);
+      }
+    },
+  };
+}
+
 function configuracionApi(url) {
   return {
     name: "configuracion-api",
@@ -43,6 +85,11 @@ export default defineConfig(({ mode }) => {
   const urlApi = env.VITE_API_URL || "http://localhost:3000/api";
   return {
     appType: "mpa",
-    plugins: [pagina404(), configuracionApi(urlApi)],
+    plugins: [tailwindcss(), pagina404(), configuracionApi(urlApi), copiarScriptsClasicos()],
+    build: {
+      rollupOptions: {
+        input: Object.fromEntries(PAGINAS.map((pagina) => [pagina.replace(/\/|\.html$/g, (c) => (c === "/" ? "-" : "")), path.resolve(pagina)])),
+      },
+    },
   };
 });

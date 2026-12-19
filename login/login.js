@@ -60,7 +60,7 @@ document.addEventListener("alpine:init", () => {
           }
           return;
         }
-        window.location.href = "usuario/dashboard.html";
+        window.location.href = "../usuario/dashboard.html";
       } catch (error) {
         this.errorGeneral = "No se pudo iniciar sesión. Intenta de nuevo.";
       } finally {

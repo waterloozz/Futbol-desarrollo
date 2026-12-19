@@ -22,9 +22,10 @@ Entrega 3 de Desarrollo Web y Móvil (CIT2008, UDP): el frontend de la Entrega 2
 | bcryptjs | 3 | Hash de contraseñas |
 | jsonwebtoken | 9 | Sesión con JWT (`Authorization: Bearer`) |
 | cors | 2 | CORS limitado al origen del frontend |
-| Alpine.js | 3.14.9 (CDN) | Interactividad del frontend |
-| Tailwind CSS | 4 (CDN) | Estilos de las vistas internas |
-| Vite | 8 | Servidor de desarrollo del frontend |
+| Alpine.js | 3.14.9 (npm) | Interactividad del frontend |
+| Tailwind CSS | 4 (`@tailwindcss/vite`) | Estilos, compilados por Vite con el tema de `comun/estilos.css` |
+| Inter y Archivo | Fontsource (npm) | Tipografías, servidas desde el propio proyecto |
+| Vite | 8 | Servidor de desarrollo y build del frontend |
 
 ## Instalación y ejecución
 
@@ -46,6 +47,8 @@ npm install
 cp .env.example .env
 npm run dev            # frontend en http://localhost:5173
 ```
+
+Para producción, `npm run build` deja el sitio estático en `dist/`.
 
 `npm run sembrar` borra y vuelve a crear la base: sirve también para volver a los datos originales.
 
@@ -84,7 +87,8 @@ Los otros árbitros usan la primera parte de su email seguida de `123` (por ejem
 
 | Vista | Archivo | Acceso |
 |---|---|---|
-| Iniciar sesión | `index.html` | Pública |
+| Portada (presentación del producto) | `index.html` | Pública |
+| Iniciar sesión | `login/index.html` | Pública |
 | Crear cuenta | `login/registro.html` | Pública |
 | Inicio (resumen del torneo) | `usuario/dashboard.html` | Con sesión |
 | Partidos y acta oficial | `usuario/partidos.html` | Con sesión |
@@ -168,10 +172,14 @@ Las asociaciones se declaran en `backend/src/modelos/index.js`. Al eliminar un p
 ```
 Futbol-desarrollo/
 ├── index.html, 404.html, vite.config.js, .env.example
+├── landing/          Estilos y animaciones de la portada
 ├── login/            Login y crear cuenta
+├── public/           Ícono del sitio
 ├── usuario/          Inicio, partidos (con acta) y perfil
 ├── admin/            Registro de árbitros
 ├── comun/
+│   ├── estilos.css   Tailwind, colores de la marca y tipografías
+│   ├── alpine.js     Arranque de Alpine
 │   ├── api.js        Única puerta hacia la API (fetch + token Bearer)
 │   ├── sesion.js     Protección de rutas por sesión y rol
 │   └── ...           Menú, componentes y lógica de partidos

@@ -1,5 +1,5 @@
 const API_URL = (window.CONFIG_API?.url ?? "http://localhost:3000/api").replace(/\/$/, "");
-const URL_LOGIN = new URL("../index.html", document.currentScript.src).href;
+const URL_LOGIN = new URL("../login/index.html", document.currentScript.src).href;
 const RUTAS_SIN_EXPIRACION = ["/auth/login", "/auth/registro", "/auth/logout"];
 const CLAVES_SESION = ["token", "rol", "usuario", "usuarioId"];
 
