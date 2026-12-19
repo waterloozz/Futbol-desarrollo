@@ -3,7 +3,10 @@ document.addEventListener("alpine:init", () => {
   Alpine.data("login", () => ({
     form: { email: "", password: "" },
     errores: { email: "", password: "" },
-    errorGeneral: "",
+    errorGeneral:
+      new URLSearchParams(window.location.search).get("sesion") === "expirada"
+        ? "Tu sesión expiró. Inicia sesión nuevamente."
+        : "",
     enviando: false,
 
     mensajeDe(campo) {
@@ -49,11 +52,14 @@ document.addEventListener("alpine:init", () => {
       try {
         const respuesta = await iniciarSesion(this.form.email, this.form.password);
         if (!respuesta.ok) {
-          this.errorGeneral = respuesta.error;
+          if (respuesta.errores) {
+            Object.assign(this.errores, respuesta.errores);
+            this.enfocarPrimerError();
+          } else {
+            this.errorGeneral = respuesta.error;
+          }
           return;
         }
-        localStorage.setItem("rol", respuesta.datos.rol);
-        localStorage.setItem("usuario", respuesta.datos.email);
         window.location.href = "usuario/dashboard.html";
       } catch (error) {
         this.errorGeneral = "No se pudo iniciar sesión. Intenta de nuevo.";

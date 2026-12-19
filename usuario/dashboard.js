@@ -27,7 +27,7 @@ document.addEventListener("alpine:init", () => {
     async cargar() {
       this.estado = "cargando";
       this.mensajeError = "";
-      const respuesta = await obtenerResumen(localStorage.getItem("usuario"));
+      const respuesta = await obtenerResumen();
 
       if (respuesta.ok) {
         this.resumen = respuesta.datos;

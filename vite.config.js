@@ -1,9 +1,9 @@
 // [IA] inicio · ia/2026-11-09_cbenavidesp_pagina-no-encontrada.md
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import fs from "node:fs";
 import path from "node:path";
 
-function paginaNoEncontrada() {
+function pagina404() {
   return {
     name: "pagina-no-encontrada",
     configureServer(server) {
@@ -21,9 +21,28 @@ function paginaNoEncontrada() {
     },
   };
 }
-
-export default defineConfig({
-  appType: "mpa",
-  plugins: [paginaNoEncontrada()],
-});
 // [IA] fin
+
+function configuracionApi(url) {
+  return {
+    name: "configuracion-api",
+    transformIndexHtml() {
+      return [
+        {
+          tag: "script",
+          children: `window.CONFIG_API = ${JSON.stringify({ url })};`,
+          injectTo: "head-prepend",
+        },
+      ];
+    },
+  };
+}
+
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), "VITE_");
+  const urlApi = env.VITE_API_URL || "http://localhost:3000/api";
+  return {
+    appType: "mpa",
+    plugins: [pagina404(), configuracionApi(urlApi)],
+  };
+});

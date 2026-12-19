@@ -32,13 +32,14 @@
         asociacion: "",
         telefono: "",
         guardando: false,
+        errores: {},
         async init() {
           if (typeof redirigiendo !== "undefined" && redirigiendo) return;
           await this.cargar();
         },
         async cargar() {
           this.estado = "cargando";
-          const r = await obtenerPerfil(localStorage.getItem("usuario"));
+          const r = await obtenerPerfil();
           if (!r.ok) {
             this.error = r.error;
             this.estado = "error";
@@ -51,7 +52,8 @@
         },
         async guardar() {
           this.guardando = true;
-          const r = await actualizarPerfil(this.datos.email, {
+          this.errores = {};
+          const r = await actualizarPerfil({
             asociacion: this.asociacion,
             telefono: this.telefono,
           });
@@ -60,6 +62,7 @@
             this.datos = r.datos;
             notificar("Perfil actualizado con éxito.", "exito");
           } else {
+            this.errores = r.errores ?? {};
             notificar(r.error, "error");
           }
         },
@@ -125,12 +128,14 @@
 
           <div>
             <label for="pAsoc" class="block text-xs font-semibold text-slate-700 mb-1">Asociación o Colegio Arbitral</label>
-            <input type="text" id="pAsoc" x-model="asociacion" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20">
+            <input type="text" id="pAsoc" x-model="asociacion" :aria-invalid="errores.asociacion ? 'true' : 'false'" aria-describedby="pAsoc-error" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20">
+            <p id="pAsoc-error" x-show="errores.asociacion" x-text="errores.asociacion" class="mt-1 text-xs text-red-700"></p>
           </div>
 
           <div>
             <label for="pTel" class="block text-xs font-semibold text-slate-700 mb-1">Teléfono de contacto</label>
-            <input type="text" id="pTel" x-model="telefono" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20">
+            <input type="text" id="pTel" x-model="telefono" :aria-invalid="errores.telefono ? 'true' : 'false'" aria-describedby="pTel-error" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20">
+            <p id="pTel-error" x-show="errores.telefono" x-text="errores.telefono" class="mt-1 text-xs text-red-700"></p>
           </div>
 
           <div class="pt-3 border-t border-slate-100 flex justify-end">

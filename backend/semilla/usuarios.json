@@ -1,0 +1,12 @@
+[
+  {"id": 1, "nombre": "Administrador", "email": "admin@futbolapp.cl", "rol": "admin"},
+  {"id": 2, "nombre": "Árbitro de prueba", "email": "arbitro@futbolapp.cl", "rol": "arbitro", "rut": "15.234.871-1", "telefono": "+56 9 5123 4401", "categoria": "Primera División"},
+  {"id": 3, "nombre": "Juan Pérez", "email": "jperez@futbolapp.cl", "rol": "arbitro", "rut": "13.876.542-3", "telefono": "+56 9 6234 1187", "categoria": "FIFA"},
+  {"id": 4, "nombre": "Roberto Sánchez", "email": "rsanchez@futbolapp.cl", "rol": "arbitro", "rut": "19.456.203-9", "telefono": "+56 9 7345 2290", "categoria": "Primera B"},
+  {"id": 5, "nombre": "Josefa Solís", "email": "jsolis@futbolapp.cl", "rol": "arbitro", "rut": "20.187.634-6", "telefono": "+56 9 8456 3312", "categoria": "Segunda División"},
+  {"id": 6, "nombre": "Carlos Benavides", "email": "cbenavides@futbolapp.cl", "rol": "arbitro", "rut": "19.987.451-9", "telefono": "+56 9 9567 4423", "categoria": "Amateur"},
+  {"id": 7, "nombre": "María González", "email": "mgonzalez@futbolapp.cl", "rol": "arbitro", "rut": "16.543.298-3", "telefono": "+56 9 5678 5534", "categoria": "Primera División"},
+  {"id": 8, "nombre": "Pedro Muñoz", "email": "pmunoz@futbolapp.cl", "rol": "arbitro", "rut": "14.765.390-5", "telefono": "+56 9 6789 6645", "categoria": "Primera B"},
+  {"id": 9, "nombre": "Camila Rojas", "email": "crojas@futbolapp.cl", "rol": "arbitro", "rut": "18.234.567-9", "telefono": "+56 9 7890 7756", "categoria": "FIFA"},
+  {"id": 10, "nombre": "Diego Contreras", "email": "dcontreras@futbolapp.cl", "rol": "arbitro", "rut": "17.345.612-3", "telefono": "+56 9 8901 8867", "categoria": "Segunda División"}
+]

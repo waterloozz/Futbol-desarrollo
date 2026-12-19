@@ -72,10 +72,8 @@ document.addEventListener("alpine:init", () => {
 
       this.enviando = true;
       try {
-        const respuesta = await crearArbitro(this.form);
+        const respuesta = await registrarCuenta(this.form);
         if (respuesta.ok) {
-          localStorage.setItem("rol", respuesta.datos.rol);
-          localStorage.setItem("usuario", respuesta.datos.email);
           window.location.href = "../usuario/dashboard.html";
           return;
         }

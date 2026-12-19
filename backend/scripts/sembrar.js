@@ -6,8 +6,8 @@ import { db, Usuario, Equipo, Partido, Acontecimiento } from "../src/modelos/ind
 import { normalizarRut } from "../src/utils/validacion.js";
 import { RONDAS_HASH } from "../src/utils/usuarios.js";
 
-const carpetaMocks = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../public/mocks");
-const leer = (archivo) => JSON.parse(fs.readFileSync(path.join(carpetaMocks, archivo), "utf8"));
+const carpetaSemilla = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../semilla");
+const leer = (archivo) => JSON.parse(fs.readFileSync(path.join(carpetaSemilla, archivo), "utf8"));
 
 const CLAVES_ESPECIALES = { "admin@futbolapp.cl": "admin123", "arbitro@futbolapp.cl": "arbitro123" };
 const claveDe = (email) => CLAVES_ESPECIALES[email] ?? `${email.split("@")[0]}123`;
