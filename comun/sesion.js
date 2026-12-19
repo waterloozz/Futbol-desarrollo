@@ -8,7 +8,7 @@ const rolRequerido = document.currentScript.dataset.rol;
 // A dónde mandar al usuario, o null si puede quedarse
 function destinoSinAcceso() {
   const rol = localStorage.getItem("rol");
-  if (!rol || !localStorage.getItem("token")) return "../index.html";
+  if (!rol || !localStorage.getItem("token")) return "../login/index.html";
   if (rolRequerido && rol !== rolRequerido) return "../usuario/dashboard.html";
   return null;
 }

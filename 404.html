@@ -5,32 +5,38 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Página no encontrada · Acta Digital Arbitral</title>
-  <link rel="icon" href="data:,">
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.13"></script>
-  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js" defer></script>
+  <link rel="icon" href="/icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/comun/estilos.css">
+  <script type="module" src="/comun/alpine.js"></script>
 </head>
-<body class="flex min-h-screen flex-col bg-slate-100 text-slate-800">
+<body class="flex min-h-screen flex-col bg-tiza text-slate-800">
 
-  <header class="bg-blue-800 text-white shadow">
-    <div class="mx-auto max-w-5xl px-4 py-3">
-      <p class="py-2 text-lg font-bold">Acta Digital Arbitral</p>
+  <header class="bg-cancha-950 text-white">
+    <div class="mx-auto max-w-6xl px-4 py-3 sm:px-6">
+      <a href="/index.html" class="flex min-h-11 items-center gap-2.5 font-display text-lg font-bold">
+        <span class="relative inline-block h-6 w-5" aria-hidden="true">
+          <span class="absolute left-0 top-0 h-5 w-3.5 -rotate-12 rounded-[3px] bg-amarilla"></span>
+          <span class="absolute bottom-0 right-0 h-5 w-3.5 rotate-6 rounded-[3px] bg-roja"></span>
+        </span>
+        Acta Digital
+      </a>
     </div>
   </header>
 
-  <main class="mx-auto flex w-full max-w-5xl flex-1 items-center justify-center px-4 py-10">
-    <section aria-labelledby="titulo-404" class="w-full max-w-md rounded-lg bg-white p-8 text-center shadow-sm"
+  <main class="mx-auto flex w-full max-w-6xl flex-1 items-center justify-center px-4 py-10">
+    <section aria-labelledby="titulo-404" class="tarjeta w-full max-w-md p-8 text-center"
       x-data="{ conSesion: localStorage.getItem('rol') !== null }">
-      <p class="text-5xl font-bold text-blue-700">404</p>
+      <p class="font-display text-7xl font-extrabold text-cancha-700">404</p>
       <h1 id="titulo-404" class="mt-3 text-2xl font-semibold">Página no encontrada</h1>
       <p class="mt-2 text-slate-600">La dirección que abriste no existe o fue movida.</p>
-      <a :href="conSesion ? '/usuario/dashboard.html' : '/index.html'" href="/index.html"
+      <a :href="conSesion ? '/usuario/dashboard.html' : '/login/index.html'" href="/login/index.html"
         x-text="conSesion ? 'Volver al inicio' : 'Ir al login'"
-        class="mt-6 inline-block rounded-md bg-blue-700 px-4 py-2 font-medium text-white hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">Volver al inicio</a>
+        class="mt-6 inline-flex min-h-11 items-center rounded-lg bg-cancha-700 px-5 font-semibold text-white hover:bg-cancha-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cancha-700">Volver al inicio</a>
     </section>
   </main>
 
-  <footer class="bg-slate-800 py-4 text-center text-sm text-slate-300">
-    <p>Sistema de Acta Digital Arbitral</p>
+  <footer class="border-t border-slate-200 py-6 text-center text-sm text-slate-500">
+    <p>Acta Digital Arbitral</p>
   </footer>
 
 </body>
