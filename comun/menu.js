@@ -83,10 +83,8 @@ document.addEventListener("alpine:init", () => {
       // [IA] fin
     },
 
-    cerrarSesion() {
-      
-      localStorage.removeItem("rol");
-      localStorage.removeItem("usuario");
+    async cerrarSesion() {
+      await terminarSesion();
       window.location.replace("../index.html");
     },
   }));

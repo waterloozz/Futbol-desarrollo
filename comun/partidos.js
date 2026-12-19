@@ -1,7 +1,8 @@
 // [IA] inicio · ia/2026-11-03_josefasolis1-hue_crud-partidos.md
-// Lógica reactiva para la gestión, filtros, ordenamiento, CRUD y acta de partidos
 
 document.addEventListener("alpine:init", () => {
+  const LIMITE_POR_PAGINA = 12;
+
   const formVacio = () => ({
     id: null,
     local: "",
@@ -14,7 +15,6 @@ document.addEventListener("alpine:init", () => {
     golesVisitante: null,
     amarillas: 0,
     rojas: 0,
-    arbitroId: 2,
     observaciones: "",
   });
 
@@ -26,24 +26,32 @@ document.addEventListener("alpine:init", () => {
     cancha: "",
   });
 
+  const notificarSiExiste = (mensaje, tipo) => {
+    if (typeof notificar === "function") notificar(mensaje, tipo);
+  };
+
   Alpine.data("gestorPartidos", () => ({
-    estado: "cargando", // "cargando" | "listo" | "error"
+    estado: "cargando",
     mensajeError: "",
     partidos: [],
+    meta: { pagina: 1, limite: LIMITE_POR_PAGINA, total: 0, paginas: 1 },
+    pagina: 1,
+    solicitudActual: 0,
+    temporizador: null,
 
-    // Búsqueda, filtros y ordenamiento (Rúbrica A2)
+    rol: localStorage.getItem("rol"),
+    usuarioId: Number(localStorage.getItem("usuarioId")),
+
     busqueda: "",
-    filtroEstado: "todos", // "todos" | "programado" | "finalizado"
-    orden: "recientes", // "recientes" | "antiguos" | "local"
+    filtroEstado: "todos",
+    orden: "recientes",
 
-    // Control de modal de creación / edición
     modalFormulario: false,
     modoEdicion: false,
     guardando: false,
     form: formVacio(),
     errores: erroresVacios(),
 
-    // Modal de Detalle / Acta Oficial del partido (Rúbrica 4.1)
     modalDetalle: false,
     partidoSeleccionado: null,
     nuevoAcontecimiento: {
@@ -53,72 +61,75 @@ document.addEventListener("alpine:init", () => {
       tipo: "Gol",
     },
 
-    // Opciones para formularios (cargadas dinámicamente desde equipos.json)
     equiposDisponibles: [],
     canchasDisponibles: [],
 
     init() {
       if (typeof redirigiendo !== "undefined" && redirigiendo) return;
+      this.$watch("busqueda", () => this.volverAlPrincipio(300));
+      this.$watch("filtroEstado", () => this.volverAlPrincipio(0));
+      this.$watch("orden", () => this.volverAlPrincipio(0));
+      this.cargarEquipos();
       this.cargar();
     },
 
+    volverAlPrincipio(espera) {
+      clearTimeout(this.temporizador);
+      this.temporizador = setTimeout(() => {
+        this.pagina = 1;
+        this.cargar();
+      }, espera);
+    },
+
+    async cargarEquipos() {
+      const respuesta = await obtenerEquipos();
+      if (!respuesta.ok) return;
+      this.equiposDisponibles = respuesta.datos.map((e) => e.nombre);
+      this.canchasDisponibles = [...new Set(respuesta.datos.map((e) => e.estadio).filter(Boolean))];
+    },
+
     async cargar() {
+      const solicitud = ++this.solicitudActual;
       this.estado = "cargando";
       this.mensajeError = "";
-      const [resPartidos, resEquipos] = await Promise.all([
-        obtenerPartidos(),
-        obtenerEquipos(),
-      ]);
-
-      if (resPartidos.ok) {
-        this.partidos = resPartidos.datos;
-        if (resEquipos && resEquipos.ok && Array.isArray(resEquipos.datos)) {
-          this.equiposDisponibles = resEquipos.datos.map((e) => e.nombre);
-          this.canchasDisponibles = [
-            ...new Set(resEquipos.datos.map((e) => e.estadio).filter(Boolean)),
-          ];
-        }
-        this.estado = "listo";
-      } else {
-        this.mensajeError = resPartidos.error || "No se pudieron cargar los partidos.";
-        this.estado = "error";
-      }
-    },
-
-    // Filtros combinados y ordenamiento reactivo
-    get partidosFiltrados() {
-      let lista = [...this.partidos];
-
-      // 1. Filtro de búsqueda por texto
-      if (this.busqueda.trim() !== "") {
-        const q = this.busqueda.toLowerCase().trim();
-        lista = lista.filter(
-          (p) =>
-            p.local.toLowerCase().includes(q) ||
-            p.visitante.toLowerCase().includes(q) ||
-            (p.cancha && p.cancha.toLowerCase().includes(q))
-        );
-      }
-
-      // 2. Filtro por estado
-      if (this.filtroEstado !== "todos") {
-        lista = lista.filter((p) => p.estado === this.filtroEstado);
-      }
-
-      // 3. Ordenamiento
-      lista.sort((a, b) => {
-        const momA = `${a.fecha} ${a.hora}`;
-        const momB = `${b.fecha} ${b.hora}`;
-        if (this.orden === "recientes") return momB.localeCompare(momA);
-        if (this.orden === "antiguos") return momA.localeCompare(momB);
-        if (this.orden === "local") return a.local.localeCompare(b.local);
-        return 0;
+      const respuesta = await obtenerPartidos({
+        busqueda: this.busqueda.trim(),
+        estado: this.filtroEstado === "todos" ? "" : this.filtroEstado,
+        orden: this.orden,
+        pagina: this.pagina,
+        limite: LIMITE_POR_PAGINA,
       });
+      if (solicitud !== this.solicitudActual) return;
 
-      return lista;
+      if (!respuesta.ok) {
+        this.mensajeError = respuesta.error || "No se pudieron cargar los partidos.";
+        this.estado = "error";
+        return;
+      }
+      if (respuesta.datos.length === 0 && this.pagina > respuesta.meta.paginas) {
+        this.pagina = respuesta.meta.paginas;
+        return this.cargar();
+      }
+      this.partidos = respuesta.datos;
+      this.meta = respuesta.meta;
+      this.estado = "listo";
     },
 
-    // Modal Crear
+    irAPagina(numero) {
+      if (numero < 1 || numero > this.meta.paginas || numero === this.pagina) return;
+      this.pagina = numero;
+      this.cargar();
+    },
+
+    limpiarFiltros() {
+      this.busqueda = "";
+      this.filtroEstado = "todos";
+    },
+
+    puedeEditar(partido) {
+      return Boolean(partido) && (this.rol === "admin" || partido.arbitroId === this.usuarioId);
+    },
+
     abrirCrear() {
       this.modoEdicion = false;
       this.form = formVacio();
@@ -129,7 +140,6 @@ document.addEventListener("alpine:init", () => {
       // [IA] fin
     },
 
-    // Modal Editar
     abrirEditar(partido) {
       this.modoEdicion = true;
       this.form = {
@@ -144,9 +154,7 @@ document.addEventListener("alpine:init", () => {
         golesVisitante: partido.golesVisitante,
         amarillas: partido.amarillas || 0,
         rojas: partido.rojas || 0,
-        arbitroId: partido.arbitroId || 2,
         observaciones: partido.observaciones || "",
-        acontecimientos: partido.acontecimientos || [],
       };
       this.errores = erroresVacios();
       this.modalFormulario = true;
@@ -195,40 +203,28 @@ document.addEventListener("alpine:init", () => {
 
     async guardar() {
       if (!this.validar()) {
-        if (typeof notificar === "function") {
-          notificar("Revisa los campos marcados en el formulario.", "error");
-        }
+        notificarSiExiste("Revisa los campos marcados en el formulario.", "error");
         return;
       }
 
       this.guardando = true;
+      const { id, ...datos } = this.form;
+      const respuesta = this.modoEdicion ? await actualizarPartido(id, datos) : await crearPartido(datos);
+      this.guardando = false;
 
-      if (this.modoEdicion) {
-        const res = await actualizarPartido(this.form.id, this.form);
-        this.guardando = false;
-        if (res.ok) {
-          const idx = this.partidos.findIndex((p) => p.id === this.form.id);
-          if (idx !== -1) this.partidos[idx] = res.datos;
-          this.cerrarModalFormulario();
-          if (typeof notificar === "function") {
-            notificar("Partido actualizado correctamente.", "exito");
-          }
-        } else {
-          if (typeof notificar === "function") notificar(res.error, "error");
-        }
-      } else {
-        const res = await crearPartido(this.form);
-        this.guardando = false;
-        if (res.ok) {
-          this.partidos.unshift(res.datos);
-          this.cerrarModalFormulario();
-          if (typeof notificar === "function") {
-            notificar("Partido programado con éxito.", "exito");
-          }
-        } else {
-          if (typeof notificar === "function") notificar(res.error, "error");
-        }
+      if (!respuesta.ok) {
+        if (respuesta.errores) Object.assign(this.errores, respuesta.errores);
+        notificarSiExiste(respuesta.error, "error");
+        return;
       }
+
+      this.cerrarModalFormulario();
+      notificarSiExiste(
+        this.modoEdicion ? "Partido actualizado correctamente." : "Partido programado con éxito.",
+        "exito",
+      );
+      if (!this.modoEdicion) this.pagina = 1;
+      await this.cargar();
     },
 
     solicitarEliminacion(partido) {
@@ -247,20 +243,15 @@ document.addEventListener("alpine:init", () => {
     },
 
     async eliminar(id) {
-      const res = await eliminarPartido(id);
-      if (res.ok) {
-        this.partidos = this.partidos.filter((p) => p.id !== id);
-        if (typeof notificar === "function") {
-          notificar("Partido eliminado correctamente.", "exito");
-        }
-      } else {
-        if (typeof notificar === "function") {
-          notificar(res.error || "No se pudo eliminar el partido.", "error");
-        }
+      const respuesta = await eliminarPartido(id);
+      if (!respuesta.ok) {
+        notificarSiExiste(respuesta.error || "No se pudo eliminar el partido.", "error");
+        return;
       }
+      notificarSiExiste("Partido eliminado correctamente.", "exito");
+      await this.cargar();
     },
 
-    // Detalle del partido / Acta arbitral oficial
     abrirDetalle(partido) {
       this.partidoSeleccionado = JSON.parse(JSON.stringify(partido));
       if (!this.partidoSeleccionado.acontecimientos) {
@@ -280,78 +271,56 @@ document.addEventListener("alpine:init", () => {
       this.partidoSeleccionado = null;
     },
 
+    async refrescarPartido(id) {
+      const respuesta = await obtenerPartido(id);
+      if (!respuesta.ok) {
+        notificarSiExiste(respuesta.error, "error");
+        return;
+      }
+      this.partidoSeleccionado = respuesta.datos;
+      const indice = this.partidos.findIndex((p) => p.id === id);
+      if (indice !== -1) this.partidos[indice] = respuesta.datos;
+    },
+
     async agregarAcontecimiento() {
       const p = this.partidoSeleccionado;
       const ac = this.nuevoAcontecimiento;
       if (!ac.minuto || !ac.jugador.trim()) {
-        if (typeof notificar === "function") {
-          notificar("Ingresa minuto y jugador del acontecimiento.", "error");
-        }
+        notificarSiExiste("Ingresa minuto y jugador del acontecimiento.", "error");
         return;
       }
 
-      const nuevo = {
-        id: Date.now(),
+      const respuesta = await registrarAcontecimiento(p.id, {
         minuto: Number(ac.minuto),
         equipo: ac.equipo,
         jugador: ac.jugador.trim(),
         tipo: ac.tipo,
+      });
+      if (!respuesta.ok) {
+        const detalle = respuesta.errores ? Object.values(respuesta.errores)[0] : respuesta.error;
+        notificarSiExiste(detalle, "error");
+        return;
+      }
+
+      await this.refrescarPartido(p.id);
+      this.nuevoAcontecimiento = {
+        minuto: "",
+        equipo: p.local,
+        jugador: "",
+        tipo: "Gol",
       };
-
-      p.acontecimientos.push(nuevo);
-      p.acontecimientos.sort((a, b) => a.minuto - b.minuto);
-
-      // Si es gol o tarjeta, actualizamos totales del partido
-      if (ac.tipo === "Gol") {
-        if (ac.equipo === p.local) p.golesLocal = (p.golesLocal || 0) + 1;
-        else p.golesVisitante = (p.golesVisitante || 0) + 1;
-      } else if (ac.tipo === "Tarjeta amarilla") {
-        p.amarillas = (p.amarillas || 0) + 1;
-      } else if (ac.tipo === "Tarjeta roja") {
-        p.rojas = (p.rojas || 0) + 1;
-      }
-
-      const res = await actualizarPartido(p.id, p);
-      if (res.ok) {
-        const idx = this.partidos.findIndex((x) => x.id === p.id);
-        if (idx !== -1) this.partidos[idx] = JSON.parse(JSON.stringify(p));
-        this.nuevoAcontecimiento = {
-          minuto: "",
-          equipo: p.local,
-          jugador: "",
-          tipo: "Gol",
-        };
-        if (typeof notificar === "function") {
-          notificar("Acontecimiento registrado en el acta.", "exito");
-        }
-      }
+      notificarSiExiste("Acontecimiento registrado en el acta.", "exito");
     },
 
     async eliminarAcontecimiento(acId) {
       const p = this.partidoSeleccionado;
-      // [IA] inicio · ia/2026-11-12_josefasolis1-hue_correcciones-partidos.md
-      const ac = p.acontecimientos.find((a) => a.id === acId);
-      if (!ac) return;
-      // [IA] fin
-      p.acontecimientos = p.acontecimientos.filter((a) => a.id !== acId);
-      // [IA] inicio · ia/2026-11-12_josefasolis1-hue_correcciones-partidos.md
-      if (ac.tipo === "Gol") {
-        if (ac.equipo === p.local) p.golesLocal = Math.max(0, (p.golesLocal || 0) - 1);
-        else p.golesVisitante = Math.max(0, (p.golesVisitante || 0) - 1);
-      } else if (ac.tipo === "Tarjeta amarilla") {
-        p.amarillas = Math.max(0, (p.amarillas || 0) - 1);
-      } else if (ac.tipo === "Tarjeta roja") {
-        p.rojas = Math.max(0, (p.rojas || 0) - 1);
+      const respuesta = await borrarAcontecimiento(p.id, acId);
+      if (!respuesta.ok) {
+        notificarSiExiste(respuesta.error, "error");
+        return;
       }
-      // [IA] fin
-      const res = await actualizarPartido(p.id, p);
-      if (res.ok) {
-        const idx = this.partidos.findIndex((x) => x.id === p.id);
-        if (idx !== -1) this.partidos[idx] = JSON.parse(JSON.stringify(p));
-        if (typeof notificar === "function") {
-          notificar("Acontecimiento eliminado del acta.", "exito");
-        }
-      }
+      await this.refrescarPartido(p.id);
+      notificarSiExiste("Acontecimiento eliminado del acta.", "exito");
     },
 
     formatearFecha(fecha) {
